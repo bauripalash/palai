@@ -1,0 +1,46 @@
+# Build outputs & compiled artifacts
+/target/
+/classes/
+/lib/
+/checkouts/
+*.jar
+*.war
+*.nar
+*.ear
+*.sar
+*.class
+pom.xml
+pom.xml.asc
+
+# Clojure CLI (deps.edn)
+.cpcache/
+
+# Leiningen
+.lein-deps-sum
+.lein-env
+.lein-failures
+.lein-plugins/
+.lein-repl-history
+
+# Boot
+.boot/
+
+# nREPL & CIDER
+.nrepl-port
+.cider-repl-history
+
+# Linting & Language Server (LSP)
+.clj-kondo/.cache/
+.lsp/.cache/
+
+# ClojureScript / Shadow-CLJS
+.shadow-cljs/
+node_modules/
+/resources/public/js/compiled/
+
+# Local environment & logs
+.env
+*.log
+hs_err_pid*
+replay_pid*
+
