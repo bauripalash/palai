@@ -1,11 +1,78 @@
 #!/bin/env python3
 
 import json
+import math
 import os
 import random
 import argparse
+from enum import IntEnum, unique
+from typing import override
 
 DEFAULT_LEARN_RATE = 0.0001
+
+
+@unique
+class FropsOp(IntEnum):
+    ADD = 1
+    SUB = 2
+    MUL = 3
+    DIV = 4
+
+    @override
+    def __str__(self) -> str:
+        match self:
+            case FropsOp.ADD:
+                return "+"
+            case FropsOp.SUB:
+                return "-"
+            case FropsOp.MUL:
+                return "x"
+            case FropsOp.DIV:
+                return "/"
+
+    def addsub_sym(self) -> int:
+        if self == FropsOp.ADD:
+            return 1
+        elif self == FropsOp.SUB:
+            return -1
+        return 1
+
+
+class FropsEq:
+    def __init__(
+        self, w1: float = 0.0, w2: float = 0.0, b: float = 0.0
+    ) -> None:
+        self.w1: float = w1
+        self.w2: float = w2
+        self.b: float = b
+
+    @override
+    def __str__(self) -> str:
+        return f"Weights[w1:{self.w1}, w2:{self.w2}, b:{self.b}]"
+
+    def json(self) -> str:
+        return json.dumps({"w1": self.w1, "w2": self.w2, "b": self.b}, indent=4)
+
+    def initw(self) -> None:
+        self.w1 = random.random()
+        self.w2 = random.random()
+        self.b = random.random()
+
+    def p(self, x: int, y: int, op: FropsOp) -> float:
+        result: float = self.w1 * x + self.w2 * (y * op.addsub_sym()) + self.b
+        return result
+
+
+def doop(a: int, b: int, op: FropsOp) -> int:
+    match op:
+        case FropsOp.ADD:
+            return a + b
+        case FropsOp.SUB:
+            return a - b
+        case FropsOp.MUL:
+            return a * b
+        case FropsOp.DIV:
+            return math.floor(a / b)  # temporary solution
 
 
 def error_percentage(predicted: float, correct: float) -> float | None:
@@ -15,17 +82,22 @@ def error_percentage(predicted: float, correct: float) -> float | None:
     return abs(predicted - correct) / abs(correct) * 100
 
 
-def gen_random_input_add_entry(mx: int = 99) -> tuple[int, int, int]:
+def gen_random_input_add_entry(
+    mx: int = 99, op: FropsOp = FropsOp.ADD
+) -> tuple[int, int, int, FropsOp]:
     x = random.randint(1, mx)
     y = random.randint(1, mx)
-    z = x + y
-    return (x, y, z)
+    z = doop(x, y, op)
+    return (x, y, z, op)
 
 
-def gen_random_test_entry(mx: int = 99) -> tuple[int, int]:
+def gen_random_test_entry(
+    mx: int = 99, op: FropsOp = FropsOp.ADD
+) -> tuple[int, int, int, FropsOp]:
     x = random.randint(1, mx)
     y = random.randint(1, mx)
-    return (x, y)
+    z = doop(x, y, op)
+    return (x, y, z, op)
 
 
 class Frops:
@@ -46,66 +118,70 @@ class Frops:
         self.inputmax: int = inputmax
         self.testmax: int = testmax
 
-        self.inputs: list[tuple[int, int, int]] = []
-        self.tests: list[tuple[int, int]] = []
+        self.inputs: list[tuple[int, int, int, FropsOp]] = []
+        self.tests: list[tuple[int, int, int, FropsOp]] = []
 
-        self.weights: dict[str, float] = {
-            "w1": 0.0,
-            "w2": 0.0,
-            "b": 0.0,
-        }
+        self.eq: FropsEq = FropsEq()
         self.skip_train: bool = False
+        self.verbose: bool = False
 
     def gen_weights(self):
-        self.weights["w1"] = random.random()
-        self.weights["w2"] = random.random()
-        self.weights["b"] = random.random()
+        self.eq.initw()
 
     def load_weights(self, filename: str):
         if not os.path.exists(filename):
             raise FileNotFoundError(f"Failed to find {filename}")
 
         with open(filename, "r") as f:
-            self.weights = json.load(f)
+            raw_weights = json.load(f)
+            self.eq.w1 = raw_weights["w1"]
+            self.eq.w2 = raw_weights["w2"]
+            self.eq.b = raw_weights["b"]
 
     def save_weights(self, filename: str):
         with open(filename, "w") as f:
-            json.dump(self.weights, f, indent=4)
+            _ = f.write(self.eq.json())
 
-    def gen_inputs(self):
+    def gen_inputs(self, op: FropsOp = FropsOp.ADD):
         self.inputs.clear()
         for _ in range(self.inputlen):
-            self.inputs.append(gen_random_input_add_entry(self.inputmax))
+            self.inputs.append(
+                gen_random_input_add_entry(
+                    self.inputmax,
+                    FropsOp(random.randint(FropsOp.ADD, FropsOp.SUB)),
+                )
+            )
 
-    def gen_tests(self):
+    def gen_tests(self, op: FropsOp = FropsOp.ADD):
         self.tests.clear()
         for _ in range(self.testlen):
-            self.tests.append(gen_random_test_entry(self.testmax))
+            self.tests.append(
+                gen_random_test_entry(
+                    self.testmax,
+                    FropsOp(random.randint(FropsOp.ADD, FropsOp.SUB)),
+                )
+            )
 
-    def predict(self, x: int, y: int) -> float:
-        z = self.weights["w1"] * x + self.weights["w2"] * y + self.weights["b"]
-        return z
+    def train_single(self, a: int, b: int, c: int, op: FropsOp) -> float:
 
-    def train_single(self, a: int, b: int, c: int) -> float:
-
-        predicted = self.predict(a, b)
+        predicted = self.eq.p(a, b, op)
         loss = (predicted - c) ** 2
 
         gw1 = 2 * (predicted - c) * a
-        gw2 = 2 * (predicted - c) * b
+        gw2 = 2 * (predicted - c) * b * op.addsub_sym()
         gb = 2 * (predicted - c)
 
-        self.weights["w1"] -= self.learnrate * gw1
-        self.weights["w2"] -= self.learnrate * gw2
-        self.weights["b"] -= self.learnrate * gb
+        self.eq.w1 -= self.learnrate * gw1
+        self.eq.w2 -= self.learnrate * gw2
+        self.eq.b -= self.learnrate * gb
 
         return loss
 
     def train_epoch(self) -> float:
         loss: float = 0.0
 
-        for a, b, c in self.inputs:
-            loss += self.train_single(a, b, c)
+        for a, b, c, op in self.inputs:
+            loss += self.train_single(a, b, c, op)
 
         return loss / self.inputlen
 
@@ -115,38 +191,40 @@ class Frops:
 
         for i in range(self.epoch):
             avgloss = self.train_epoch()
-            print(f"\tE{i}: Average Loss: {avgloss}")
+            print(f"\r\tE{i}: Average Loss: {avgloss:.15f}", end="")
 
-        print(
-            f"Weights : w1({self.weights['w1']}), w2({self.weights['w2']}), b({self.weights['b']})"
-        )
+        print("")
 
     def prediction(self):
         errors: list[float] = []
 
-        for a, b in self.tests:
-            predicted = self.predict(a, b)
-            correct = a + b
+        for a, b, c, op in self.tests:
+            predicted = self.eq.p(a, b, op)
+            correct = c
 
             abs_error = abs(predicted - correct)
             percentage = error_percentage(predicted, correct)
+            if percentage is None:
+                percentage = 0
             errors.append(abs_error)
 
-            print(
-                f"\t{a} + {b} = {round(predicted)} | "
-                + f"Correct : {correct} | "
-                + f"Abs Err : {abs_error:.15f} | "
-                + f"Error : {percentage:.4e}%"
-            )
+            if self.verbose:
+                print(
+                    f"\t{a} {op} {b} = {round(predicted)} | "
+                    + f"Correct : {correct} | "
+                    + f"Abs Err : {abs_error:.15f} | "
+                    + f"Error : {percentage:.4e}%"
+                )
 
         max_err = max(errors)
         mae = sum(errors) / len(errors)
 
-        print()
         print("\t==== Evaluation ====")
         print(f"\tTest samples : {self.testlen}")
         print(f"\tMax error : {max_err}")
         print(f"\tMAE : {mae}")
+        print("\t====================")
+        print(f"\t{self.eq}")
         print("\t====================")
 
 
@@ -198,6 +276,10 @@ def main():
     )
 
     _ = parser.add_argument(
+        "-v", "--verbose", action="store_true", help="Enable verbose output"
+    )
+
+    _ = parser.add_argument(
         "--seed",
         type=int,
         help="Random seed for reproducibility",
@@ -224,6 +306,7 @@ def main():
         inputmax=args.inputmax,
         testmax=args.testmax,
     )
+    frops.verbose = args.verbose
 
     print("==== Start Setting Up ====")
     if args.load is None:
@@ -232,8 +315,8 @@ def main():
         frops.load_weights(args.load)
         frops.skip_train = True
 
-    frops.gen_inputs()
-    frops.gen_tests()
+    frops.gen_inputs(FropsOp.SUB)
+    frops.gen_tests(FropsOp.SUB)
     print("===== End Setting Up =====")
     print("===== Start Training =====")
     frops.train()
