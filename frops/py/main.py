@@ -10,7 +10,6 @@ from typing import override
 
 DEFAULT_LEARN_RATE = 0.0001
 
-
 @unique
 class FropsOp(IntEnum):
     ADD = 1
@@ -142,7 +141,7 @@ class Frops:
         with open(filename, "w") as f:
             _ = f.write(self.eq.json())
 
-    def gen_inputs(self, op: FropsOp = FropsOp.ADD):
+    def gen_inputs(self):
         self.inputs.clear()
         for _ in range(self.inputlen):
             self.inputs.append(
@@ -152,7 +151,7 @@ class Frops:
                 )
             )
 
-    def gen_tests(self, op: FropsOp = FropsOp.ADD):
+    def gen_tests(self):
         self.tests.clear()
         for _ in range(self.testlen):
             self.tests.append(
@@ -315,8 +314,9 @@ def main():
         frops.load_weights(args.load)
         frops.skip_train = True
 
-    frops.gen_inputs(FropsOp.SUB)
-    frops.gen_tests(FropsOp.SUB)
+    frops.gen_inputs()
+    frops.gen_tests()
+
     print("===== End Setting Up =====")
     print("===== Start Training =====")
     frops.train()
