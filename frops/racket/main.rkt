@@ -84,6 +84,22 @@
         (printf "\rEpoch: ~a" i))
       (newline))
 
+    (define/public (predict)
+      (define errors (make-gvector))
+      (for ([item (in-gvector tests)])
+        (match-define (list a b c) item)
+        (define predicted (send eqn p a b))
+        (define correct c)
+        (define abs-error (abs (- predicted correct)))
+        (gvector-add! errors abs-error)
+
+        (printf "~a + ~a = ~a | Correct: ~a | AbsError: ~a" a b predicted correct abs-error)
+        (newline)
+
+        0)
+
+      0)
+
     (define/public (get-weights) (send eqn get-weights))))
 
 (module+ main
@@ -91,4 +107,5 @@
   (send f init)
   (send f gen-data)
   (send f train)
+  (send f predict)
   (displayln (send f get-weights)))
