@@ -16,6 +16,12 @@
   (define z (+ x y))
   (list x y z))
 
+(define (gvector-max gv)
+  (for/fold ([cur-max (gvector-ref gv 0)]) ([x (in-gvector gv)])
+    (max cur-max x)))
+(define (gvector-sum gv)
+  (for/sum ([x (in-gvector gv)]) x))
+
 (define FropsEq%
   (class object%
     (init-field [w1 0.0] [w2 0.0] [b 0.0])
@@ -94,11 +100,21 @@
         (gvector-add! errors abs-error)
 
         (printf "~a + ~a = ~a | Correct: ~a | AbsError: ~a" a b predicted correct abs-error)
-        (newline)
-
-        0)
-
-      0)
+        (newline))
+      (define max-errors (gvector-max errors))
+      (define mae (/ (gvector-sum errors) (gvector-count errors)))
+      (printf "==== Evolution ====")
+      (newline)
+      (printf "= Test Sample ~a" (gvector-count tests))
+      (newline)
+      (printf "= Max Errors ~a" max-errors)
+      (newline)
+      (printf "= MAE ~a" mae)
+      (newline)
+      (printf "====================")
+      (newline)
+      (printf "~a" (get-weights))
+      (newline))
 
     (define/public (get-weights) (send eqn get-weights))))
 
@@ -107,5 +123,4 @@
   (send f init)
   (send f gen-data)
   (send f train)
-  (send f predict)
-  (displayln (send f get-weights)))
+  (send f predict))
