@@ -1,0 +1,9 @@
+[project]
+name = "fropsao"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "gradio>=6.33.1",
+]
