@@ -65,35 +65,47 @@ export class FropsTrainer{
 		* @param {number} a 
 		* @param {number} b
 		* @param {number} c 
-		* @returns {number}
+		* @returns {number[]}
 	*/
 	trainSingle(a, b, c){
 		const predicted = this.model.predict(a, b);
 		const correct = c;
 
-		const loss = (predicted - correct) ** 2;
-        const gradient_w1 = 2 * (predicted - correct) * a;
-        const gradient_w2 = 2 * (predicted - correct) * b;
-        const gradient_b = 2 * (predicted - correct);
+		const error = predicted - correct;
+		const loss = error ** 2;
+        const gradient_w1 = 2 * error * a;
+        const gradient_w2 = 2 * error * b;
+        const gradient_b = 2 * error;
 
-		this.model.w1 -= this.learn_rate * gradient_w1;
-		this.model.w2 -= this.learn_rate * gradient_w2;
-		this.model.b -= this.learn_rate * gradient_b;
-
-		return loss;
+		return [gradient_w1, gradient_w2, gradient_b, loss];
 	}
 
 	/**
 		* @returns {number}
 	*/
 	trainEpoch(){
-		var loss = 0.0;
+		let loss = 0.0;
+		let dw1 = 0.0;
+		let dw2 = 0.0;
+		let db = 0.0;
 
 		for (const [a, b, c] of this.inputs){
-			loss += this.trainSingle(a, b, c);
+			let [tw1, tw2, tb, tls] = this.trainSingle(a, b, c);
+			loss += tls;
+			dw1 += tw1;
+			dw2 += tw2;
+			db += tb;
 		}
+		const n = this.inputs.length;
+		dw1 /= n;
+		dw2 /= n;
+		db /= n;
 
-		return loss / this.inputs.length;
+		this.model.w1 -= this.learn_rate * dw1;
+		this.model.w2 -= this.learn_rate * dw2;
+		this.model.b -= this.learn_rate * db;
+
+		return loss / n;
 	}
 
 	train(){
@@ -101,6 +113,20 @@ export class FropsTrainer{
 			const avgloss = this.trainEpoch();
 			console.log(`Epoch ${i} | Loss: ${avgloss}`);
 		}
+	}
+
+	/**
+		* @returns {number}
+	*/
+	test(){
+		var loss = 0.0;
+		for (const [a, b, c] of this.tests){
+			const predicted = this.model.predict(a, b);
+			const curloss = (predicted - c) ** 2;
+			console.log(`${a} + ${b} = ${predicted} | Correct: ${a + b} | Loss: ${curloss}`);
+			loss += curloss
+		}
+		return loss / this.tests.length;
 	}
 
 	
