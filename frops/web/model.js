@@ -30,7 +30,7 @@ export class FropsTrainer{
 	constructor(learn_rate = 0.0001){
 		this.learn_rate = learn_rate;
 		/** @type {number} */
-		this.epoch = 1000;
+		this.epochs = 1000;
 		/** @type {number} */
 		this.inputlen = 1000;
 		/** @type {number} */
@@ -52,6 +52,8 @@ export class FropsTrainer{
 
 
 	genDatas(){
+		this.inputs = [];
+		this.tests = [];
 		for(let i = 0; i < this.inputlen; i++){
 			this.inputs.push(genAdditionSet(this.inputmax));
 		}
@@ -109,7 +111,7 @@ export class FropsTrainer{
 	}
 
 	train(){
-		for (let i = 0; i < this.epoch; i++){
+		for (let i = 0; i < this.epochs; i++){
 			const avgloss = this.trainEpoch();
 			console.log(`Epoch ${i} | Loss: ${avgloss}`);
 		}
