@@ -9,27 +9,57 @@
 	</head>
 	<body>
 		
+		<link rel="stylesheet" href="https://ai.palashbauri.in/css/style.css"/>
 		<!-- LABGEN:START -->
-<link rel="stylesheet" href="style.css"/>
-		<!-- <h1>Frops Addition-Only Web Experiment</h1> -->
+		<link rel="stylesheet" href="style.css"/>
 		<div class="experiment-panel title-panel">
 			<img class="" src="frog.png" width="50px"/>
 			<h1> Frops Addition Only </h1>
 		</div>
 		<div class="experiment-panel head-panel">
-			<div class="epoch-view">
-				<span class="epoch-current" id="epoch-current">0</span>/
-				<span class="epoch-total" id="epoch-total">0</span>
+			<div class="head-panel-stats">
+				<div class="stat-view">
+					<span class="stat-title"> Epochs </span><br>
+					<span class="stat-text" id="epoch-current">0</span>
+					<span>/<span>
+					<span class="stat-text" id="epoch-total">0</span>
+				</div>
+				<div class="stat-view">
+					<span class="stat-title"> Loss </span> <br>
+					<span class="stat-text" id="loss-current">0000000</span>
+				</div>
 			</div>
-			<button class="btn" id="train_start_btn">Start</button>
-			<button class="btn" id="train_stop_btn">Stop</button>
-			<button class="btn" id="train_step_btn">Step</button>
+
+			<div class="head-panel-controls">
+				<div class="head-panel-control-inputs">
+					<div class="stat-view">
+						<span class="stat-title">Epochs:</span>
+						<input type="number" id="epochs-box" min="0" max="10000" value="1000">
+						<br>
+						<input type="range" id="epochs-slider" min="0" max="10000" value="1000" step="1">
+					</div>
+					<div class="stat-view">
+						<span class="stat-title">Inputs:</span>
+						<input type="number" id="inputlen-box" min="0" max="10000" value="1000">
+						<br>
+						<input type="range" id="inputlen-slider" min="0" max="10000" value="1000" step="1">
+					</div>
+				</div>
+
+				<div class="head-panel-control-btns">
+					<button class="btn" id="train_start_btn">Start</button>
+					<button class="btn" id="train_stop_btn">Stop</button>
+					<button class="btn" id="train_step_btn">Step</button>
+					<button class="btn" id="train_reset_btn">Reset</button>
+				</div>
+			</div>
 		</div>
+
 		<div class="experiment-panel">
-			<input type="text" id="inp_x">
-			<input type="text" id="inp_y">
-			<button class="btn" id="add_btn">Add</button>
+			<input type="text" id="inp_x"> +
+			<input type="text" id="inp_y"> =
 			<input type="text" id="inp_result">
+			<button class="btn" id="add_btn">Add</button>
 		</div>
 
 

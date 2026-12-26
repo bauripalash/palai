@@ -22,7 +22,19 @@ let stop_action = nonull(document.querySelector("#train_stop_btn"));
 let epoch_current = nonull(document.querySelector("#epoch-current"));
 /** @type {HTMLSpanElement} */
 let epoch_total = nonull(document.querySelector("#epoch-total"));
+/** @type {HTMLSpanElement} */
+let loss_current = nonull(document.querySelector("#loss-current"));
 
+
+/** @type {HTMLInputElement} */
+let epochs_box = nonull(document.querySelector("#epochs-box"));
+/** @type {HTMLInputElement} */
+let epochs_slider = nonull(document.querySelector("#epochs-slider"));
+
+/** @type {HTMLInputElement} */
+let inputlen_box = nonull(document.querySelector("#inputlen-box"));
+/** @type {HTMLInputElement} */
+let inputlen_slider = nonull(document.querySelector("#inputlen-slider"));
 
 let step_disabled = false;
 
@@ -38,6 +50,16 @@ function predictValue(){
 	});
 }
 
+/**
+	* @param {boolean} disable
+*/
+function disableControls(disable){
+	epochs_box.disabled = disable
+	epochs_slider.disabled = disable
+	inputlen_box.disabled = disable
+	inputlen_slider.disabled = disable;
+}
+
 function trainStep(){
 	if (step_disabled) return;
 	worker.postMessage({type:"step"});
@@ -45,6 +67,7 @@ function trainStep(){
 
 function trainStart(){
 	worker.postMessage({type: "start"});
+	disableControls(true);
 	step_action.disabled = true;
 	step_disabled = true;
 }
@@ -60,10 +83,22 @@ start_action.addEventListener("click", trainStart);
 step_action.addEventListener("click", trainStep);
 stop_action.addEventListener("click", trainStop);
 
+epochs_slider.addEventListener("input", () => {
+	epochs_box.value = epochs_slider.value;
+});
+epochs_box.addEventListener("input", () => {
+	epochs_slider.value = epochs_box.value;
+});
+
+inputlen_slider.addEventListener("input", () => {
+	inputlen_box.value = inputlen_slider.value;
+});
+inputlen_box.addEventListener("input", () => {
+	inputlen_slider.value = inputlen_box.value;
+});
 
 
 worker.onmessage = ({data}) => {
-
 	if (data.type === "init_reply"){
 		epoch_total.innerHTML = String(data.epochs);
 		epoch_current.innerHTML = String(0);
@@ -71,7 +106,7 @@ worker.onmessage = ({data}) => {
 
 	if (data.type === "epoch"){
 		epoch_current.innerHTML = String(1000 - data.epoch + 1);
-		console.log(data);
+		loss_current.innerHTML = String(data.loss.toFixed(4));
 	}
 
 	if (data.type === "predict_result"){
@@ -79,6 +114,7 @@ worker.onmessage = ({data}) => {
 	}
 
 	if (data.type === "done"){
+		disableControls(false);
 		step_disabled = false;
 		console.log("Training Complete");
 	}
