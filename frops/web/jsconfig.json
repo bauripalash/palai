@@ -1,7 +1,7 @@
 {
-  "compilerOptions": {
-    "checkJs": true,
-    "strict": true,
-    "target": "ES2022"
-  }
+    "compilerOptions": {
+        "checkJs": true,
+        "strict": true,
+        "target": "ES2022"
+    }
 }
