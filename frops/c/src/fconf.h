@@ -2,14 +2,15 @@
 #define FROPS_CONFIG_H
 
 #include <stdbool.h>
+#include "ftypes.h"
 
 typedef struct FropsConfig{
-	int inputLen;
-	int testLen;
-	int inputMax;
-	int testMax;
-	int epoch;
-	float learnRate;
+	fint inputLen;
+	fint testLen;
+	fint inputMax;
+	fint testMax;
+	fint epoch;
+	ffloat learnRate;
 	bool skipTraining;
 	bool verboseMode;
 

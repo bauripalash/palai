@@ -1,6 +1,6 @@
 CC:=cc
-SOURCES:=main.c fconf.c
-CFLAGS:=-Wall
+SOURCES:=src/main.c src/utils.c src/fconf.c src/model.c 
+CFLAGS:=-Wall -Isrc/
 LDFLAGS:=
 TARGET:=frops
 
