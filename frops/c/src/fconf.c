@@ -14,7 +14,7 @@ FropsConfig *NewFropsConfig() {
     conf->testLen = FROPS_DEF_TEST_LEN;
     conf->inputMax = FROPS_DEF_INPUT_MAX;
     conf->testMax = FROPS_DEF_TEST_MAX;
-    conf->epoch = FROPS_DEF_EPOCH;
+    conf->epochs = FROPS_DEF_EPOCH;
     conf->learnRate = FROPS_DEF_LEARN_RATE;
 
     conf->skipTraining = false;

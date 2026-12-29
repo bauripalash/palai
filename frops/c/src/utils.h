@@ -3,6 +3,6 @@
 #include "ftypes.h"
 
 ffloat GetRandomFloat();
-
+fint GetRandomIntUniform(fint min, fint max);
 
 #endif
