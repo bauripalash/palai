@@ -29,6 +29,9 @@ FropsTrainer *NewFropsTrainer(const FropsConfig *config) {
     ft->skipTraining = config->skipTraining;
     ft->verboseMode = config->verboseMode;
 
+    ft->inputs = NULL;
+    ft->tests = NULL;
+
     ft->model =
         NewFropsModel(GetRandomFloat(), GetRandomFloat(), GetRandomFloat());
 
@@ -68,6 +71,7 @@ void FreeFropsTrainer(FropsTrainer *ft) {
     }
     arrfree(ft->inputs);
     arrfree(ft->tests);
+    PFree(ft);
 }
 
 static void pushRandomAtom(FAtom *a, ffloat x, ffloat y, ffloat ex) {
@@ -101,7 +105,7 @@ static ffloat trainSingle(
 ) {
     ffloat predicted = FropsModelPredict(ft->model, x, y);
     ffloat err = predicted - ex;
-    ffloat loss = powf(ex, 2);
+    ffloat loss = powf(err, 2);
 
     if (gw1 != NULL) *gw1 = 2 * err * x;
     if (gw2 != NULL) *gw2 = 2 * err * y;
@@ -129,15 +133,19 @@ static ffloat trainEpoch(FropsTrainer *ft) {
 
     ffloat ni = (ffloat)ft->inputLen;
 
-    dw1 /= ni;
-    dw2 /= ni;
-    db /= ni;
+    if (ni != 0) {
+        dw1 /= ni;
+        dw2 /= ni;
+        db /= ni;
 
-    ft->model->w1 -= ft->learnRate * dw1;
-    ft->model->w2 -= ft->learnRate * dw2;
-    ft->model->b -= ft->learnRate * db;
+        ft->model->w1 -= ft->learnRate * dw1;
+        ft->model->w2 -= ft->learnRate * dw2;
+        ft->model->b -= ft->learnRate * db;
 
-    return loss / ni;
+        return loss / ni;
+    } else {
+        return 0;
+    }
 }
 
 void FropsSetupData(FropsTrainer *ft) { genTestTrainData(ft); }

@@ -1,13 +1,19 @@
 #include "trainer.h"
 #include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
 
 int main(int argc, char **argv) {
-    srand((unsigned int)time(NULL));
     FropsConfig *conf = NewFropsConfig();
+    if (conf == NULL) {
+        printf("[Error] Failed to create Frops Config :(\n");
+        return 1;
+    }
     conf->verboseMode = true;
     FropsTrainer *trainer = NewFropsTrainer(conf);
+    if (trainer == NULL) {
+        FreeFropsConfig(conf);
+        printf("[Error] Failed to create Frops Trainer :(\n");
+        return 1;
+    }
 
     FropsSetupData(trainer);
     FropsTrainerTrain(trainer);
@@ -17,5 +23,9 @@ int main(int argc, char **argv) {
         trainer->model->w2, trainer->model->b
     );
     printf("%d + %d = %f\n", 1, 2, FropsModelPredict(trainer->model, 1, 2));
+
+    FreeFropsTrainer(trainer);
+    FreeFropsConfig(conf);
+
     return 0;
 }
