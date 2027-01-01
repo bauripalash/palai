@@ -2,6 +2,9 @@
 frops
 nob
 nob.old
+nob.obj
+nob.exe
+nob.exe.old
 build/
 build-web/
 .cache/

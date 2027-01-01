@@ -3,6 +3,8 @@
 
 int main(int argc, char **argv) {
     FropsConfig *conf = NewFropsConfig();
+	conf->inputLen = 1000;
+	conf->epochs = 10000;
     if (conf == NULL) {
         printf("[Error] Failed to create Frops Config :(\n");
         return 1;

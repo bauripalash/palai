@@ -60,7 +60,7 @@ bool buildProject(Nob_Cmd *cmd) {
 
 #ifdef _MSC_VER
     nob_cmd_append(
-        cmd, "cl", "/nologo", "/W4", "/Isrc", "/Isrc/external",
+        cmd, "cl", "/nologo", "/W4", "/D_CRT_SECURE_NO_WARNINGS", "/Isrc", "/Isrc/external",
         "/Fo:" BUILD_DIR, "/Fe:" TARGET
     );
 #else
